@@ -46,7 +46,7 @@ Ce laboratoire avait pour objectif de récupérer un flag caché dans une applic
 
 ### 4.1 Analyse de la méthode Password()
 
-![Méthode Password() dans Jadx](screens/2)
+![Méthode Password() dans Jadx](screens/2.png)
 *Figure 1 : Décompilation de la méthode Password()*
 
 **Code exact extrait de Jadx :**
@@ -85,7 +85,7 @@ public String Password() {
 
 ### 5.1 Extraction depuis strings.xml
 
-![Configuration Firebase dans strings.xml](screens/4)
+![Configuration Firebase dans strings.xml](screens/4.png)
 *Figure 2 : Fichier strings.xml contenant la configuration Firebase*
 
 **Configuration Firebase extraite :**
@@ -106,7 +106,7 @@ public String Password() {
 
 ### 6.1 Script utilisé
 
-![Script Frida frida_firestorm.js](screens/3)
+![Script Frida frida_firestorm.js](screens/3.png)
 *Figure 3 : Script Frida pour forcer l'exécution de la méthode Password()*
 
 **Code exact du script :**
@@ -164,7 +164,7 @@ Le mot de passe change à chaque lancement à cause de la fonction native `gener
 
 ### 7.1 Script get_flag.py
 
-![Script Python d'authentification Firebase](screens/5)
+![Script Python d'authentification Firebase](screens/5.png)
 *Figure 4 : Script Python pour l'authentification Firebase*
 
 **Code exact extrait :**
