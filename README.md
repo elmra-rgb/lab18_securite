@@ -40,43 +40,14 @@ Ce laboratoire avait pour objectif de récupérer un flag caché dans une applic
 | **Appareil cible** | Émulateur Android AVD |
 | **Langage** | Python 3.11 + pyrebase |
 
-### 3.2 Schéma de résolution
-
-```
-┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-│   APK Analyse   │────▶│  Méthode native │────▶│   Mot de passe  │
-│   (Jadx-GUI)    │     │  (generateRandom│     │   dynamique     │
-└─────────────────┘     │   Strings)      │     └────────┬────────┘
-                        └─────────────────┘              │
-                                                         ▼
-┌─────────────────┐     ┌─────────────────┐     ┌─────────────────┐
-│   Firebase DB   │◀────│  Authentification│◀────│   Script Python │
-│   (Flag)        │     │  Firebase       │     │   (pyrebase)    │
-└─────────────────┘     └─────────────────┘     └─────────────────┘
-```
-
 ---
 
-## 4. VÉRIFICATION DE L'ENVIRONNEMENT
+## 4. ANALYSE STATIQUE AVEC JADX-GUI
 
-### 4.1 Vérification des processus Frida
+### 4.1 Analyse de la méthode Password()
 
-![Liste des processus avec frida-ps -U](screens/1.jpg)
-*Figure 1 : Exécution de `frida-ps -U` - L'application Firestorm est bien présente (PID 9883)*
-
-La commande `frida-ps -U` permet de vérifier que :
-- Frida-server est opérationnel sur l'appareil
-- L'application cible `Firestorm` est en cours d'exécution (PID 9883)
-- Tous les processus système sont également listés
-
----
-
-## 5. ANALYSE STATIQUE AVEC JADX-GUI
-
-### 5.1 Analyse de la méthode Password()
-
-![Méthode Password() dans Jadx](screens/2.jpg)
-*Figure 2 : Décompilation de la méthode Password() - Construction du mot de passe par concaténation de sous-chaînes*
+![Méthode Password() dans Jadx](screens/2)
+*Figure 1 : Décompilation de la méthode Password() - Construction du mot de passe par concaténation de sous-chaînes*
 
 **Structure de la méthode Password() :**
 
@@ -105,12 +76,12 @@ public String Password() {
 
 ---
 
-## 6. SCRIPT FRIDA - FORCER L'EXÉCUTION DE PASSWORD()
+## 5. SCRIPT FRIDA - FORCER L'EXÉCUTION DE PASSWORD()
 
-### 6.1 Script utilisé
+### 5.1 Script utilisé
 
-![Script Frida frida_firestorm.js](screens/3.jpg)
-*Figure 3 : Script Frida pour forcer l'exécution de la méthode Password()*
+![Script Frida frida_firestorm.js](screens/3)
+*Figure 2 : Script Frida pour forcer l'exécution de la méthode Password()*
 
 Le script Frida permet de :
 1. Parcourir la mémoire à la recherche d'instances de `MainActivity`
@@ -122,18 +93,18 @@ Le script Frida permet de :
 frida -U -f com.pwnsec.firestorm -l frida_firestorm.js --no-pause
 ```
 
-### 6.2 Mot de passe généré
+### 5.2 Mot de passe généré
 
 Le mot de passe change à chaque lancement de l'application à cause de la fonction native `generateRandomString()`. Il faut donc exécuter le script Frida pour obtenir le mot de passe dynamique.
 
 ---
 
-## 7. CONFIGURATION FIREBASE EXTRAITE
+## 6. CONFIGURATION FIREBASE EXTRAITE
 
-### 7.1 Extraction depuis strings.xml
+### 6.1 Extraction depuis strings.xml
 
-![Configuration Firebase dans strings.xml](screens/4.jpg)
-*Figure 4 : Fichier strings.xml contenant la configuration Firebase*
+![Configuration Firebase dans strings.xml](screens/4)
+*Figure 3 : Fichier strings.xml contenant la configuration Firebase*
 
 **Configuration Firebase extraite :**
 
@@ -148,19 +119,18 @@ Le mot de passe change à chaque lancement de l'application à cause de la fonct
 
 ---
 
-## 8. SCRIPT PYTHON POUR L'AUTHENTIFICATION
+## 7. SCRIPT PYTHON POUR L'AUTHENTIFICATION
 
-### 8.1 Script get_flag.py
+### 7.1 Script get_flag.py
 
-![Script Python d'authentification Firebase](screens/5.jpg)
-*Figure 5 : Script Python pour l'authentification Firebase et la récupération du flag*
+![Script Python d'authentification Firebase](screens/5)
+*Figure 4 : Script Python pour l'authentification Firebase et la récupération du flag*
 
 **Points importants :**
 - Il faut remplacer `LE_MOT_DE_PASSE_OBTENU_AVEC_FRIDA` par le mot de passe dynamique affiché par Frida
 - L'email doit être corrigé (`@pwnsec.xyz` au lieu de `@pwsec.xyz`)
-- La clé API est visible dans la configuration
 
-### 8.2 Exécution
+### 7.2 Exécution
 
 ```bash
 python3 get_flag.py
@@ -175,23 +145,22 @@ PWNSEC{C0ngr4ts_Th4t_w45_4N_345y_P4$$w0rd_t0_G3t!!!0R!5_!t???}
 
 ---
 
-## 9. SYNTHÈSE DE LA RÉSOLUTION
+## 8. SYNTHÈSE DE LA RÉSOLUTION
 
 | Étape | Action | Outil |
 |-------|--------|-------|
-| 1 | Vérification de l'environnement | `frida-ps -U` |
-| 2 | Analyse statique de l'APK | Jadx-GUI |
-| 3 | Identification de la méthode inactive | Jadx-GUI |
-| 4 | Création du script Frida | JavaScript |
-| 5 | Forçage de l'exécution de `Password()` | Frida |
-| 6 | Extraction du mot de passe | Frida |
-| 7 | Extraction de la configuration Firebase | strings.xml |
-| 8 | Authentification sur Firebase | Python + pyrebase |
-| 9 | Récupération du flag | Firebase Realtime Database |
+| 1 | Analyse statique de l'APK | Jadx-GUI |
+| 2 | Identification de la méthode inactive | Jadx-GUI |
+| 3 | Création du script Frida | JavaScript |
+| 4 | Forçage de l'exécution de `Password()` | Frida |
+| 5 | Extraction du mot de passe | Frida |
+| 6 | Extraction de la configuration Firebase | strings.xml |
+| 7 | Authentification sur Firebase | Python + pyrebase |
+| 8 | Récupération du flag | Firebase Realtime Database |
 
 ---
 
-## 10. ENSEIGNEMENTS CLÉS
+## 9. ENSEIGNEMENTS CLÉS
 
 - **Analyse statique** : Jadx-GUI permet d'identifier facilement les méthodes inutilisées
 - **Hooking Java** : Frida peut forcer l'exécution de n'importe quelle méthode sur une instance vivante
@@ -201,9 +170,9 @@ PWNSEC{C0ngr4ts_Th4t_w45_4N_345y_P4$$w0rd_t0_G3t!!!0R!5_!t???}
 
 ---
 
-## 11. CONCLUSION
+## 10. CONCLUSION
 
-### 11.1 Compétences acquises
+### 10.1 Compétences acquises
 
 - Analyse statique d'APK avec **Jadx-GUI**
 - Identification de méthodes inactives dans le code
@@ -212,7 +181,7 @@ PWNSEC{C0ngr4ts_Th4t_w45_4N_345y_P4$$w0rd_t0_G3t!!!0R!5_!t???}
 - Authentification sur Firebase avec **pyrebase**
 - Récupération de données depuis Realtime Database
 
-### 11.2 Flag obtenu
+### 10.2 Flag obtenu
 
 ```
 PWNSEC{C0ngr4ts_Th4t_w45_4N_345y_P4$$w0rd_t0_G3t!!!0R!5_!t???}
